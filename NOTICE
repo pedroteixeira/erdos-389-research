@@ -1,0 +1,14 @@
+erdos-389-research
+Copyright 2026 Pedro H S Teixeira
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository includes material derived from formal-conjectures
+(https://github.com/google-deepmind/formal-conjectures),
+Copyright 2025 The Formal Conjectures Authors, licensed under the Apache
+License, Version 2.0:
+
+- tasks/eval/*.lean and tasks/eval/ref/*.lean: theorem statements and proofs
+  copied from FormalConjectures/ErdosProblems/*.lean at commit FC_REV, with the
+  target proof replaced by `sorry` (tasks) or extracted alone (ref). Each file
+  keeps its original license header.

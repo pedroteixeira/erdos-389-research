@@ -1,0 +1,5 @@
+# formal-conjectures checkout + Mathlib build (~6 GB); recreate with scripts/setup.sh
+external/
+__pycache__/
+*.out
+.lake/
