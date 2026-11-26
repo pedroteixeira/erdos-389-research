@@ -33,8 +33,11 @@
   that the tabulated $k$ is the least: 11 statements not in formal-conjectures, up to
   $k = 3","648","830$. From $n = 10$ on, multiplying the blocks out is too slow, and the model
   switched, unprompted, to a certificate based on Legendre's formula, proved sound in Lean and
-  checked by `native_decide`. Every proof for $n >= 5$ rests on `native_decide`, so the Lean
-  compiler is trusted, and the model's code runs in the checking process (Section 3). Total
+  checked by `native_decide`. Every harness proof for $n >= 5$ rests on `native_decide`, so the Lean
+  compiler is trusted, and the model's code runs in the checking process (Section 3). Outside
+  the harness, a general criterion proved in Lean reduces the divisibility to the primes of
+  $ceil((n-1) slash 2)$ numbers, and gives a kernel-checked proof, without `native_decide`,
+  that a $k$ exists for every $n <= 35$ (minimality not claimed). Total
   model cost: about 12 USD at API list prices. This settles
   nothing about the open problem; it is a measured account of what an LLM-in-the-loop setup does
   on a narrow, checkable task.
@@ -244,6 +247,45 @@ For $n = 10, 11$ only the minimality half uses the certificate; divisibility at 
 directly. All three proofs were re-verified after the checker was hardened. The time is the
 compiled search, not the kernel; the trust caveat of Section 3 applies.
 
+= Existence for $n <= 35$, without `native_decide`
+
+After the harness runs, Claude (same model, in an interactive Claude Code session rather than
+inside the harness) generalized the valuation certificate into one theorem for all $n$ and $k$.
+With $a = n - 1$ and $N = n + k - 1$ the divisibility is $binom(2N, a) | binom(2N, N)$, and
+prime by prime $2 nu_p (N!) <= nu_p (a!) + nu_p ((2N-a)!)$. The *governor criterion*
+(`good_iff_governors`) says that only the primes dividing one of the $ceil(a slash 2)$ numbers
+$N, N-1, dots, N - ceil(a slash 2) + 1$ need checking: in Legendre's sums the term for $q = p^j$
+satisfies $2 floor(N slash q) <= floor((2N-a) slash q)$ unless $2 (N mod q) < a$, and then $q$
+divides $N - (N mod q)$. This is the reduction behind the searches that found the larger terms
+of A375071 @LeandreJack, where it is stated through Kummer's theorem for primes $p > a + 1$ (smaller
+primes go to an exact check); the Lean theorem covers every prime. The Lean development also
+proves that form (`cond_iff_carries`: for an odd prime $p > a$ dividing a governor $x$, the
+inequality holds iff $nu_p (x)$ is at most the number of carries when $x slash p^(nu_p (x))$ is
+added to itself in base $p$).
+
+A certificate for one $n$ is then the factorization of each governor; a Boolean checker,
+proved sound, recomputes the products, tests each factor for primality by trial division and
+evaluates the inequality there. The data is small (at most 17 governors, the largest prime factor
+$171","687","979$), so the kernel itself runs the check (`decide +kernel`), and
+`exists_of_le_35` — upstream's `erdos_389` restricted to $n <= 35$, with $k$ up to
+$2.0 dot 10^16$ — depends only on `propext`, `Classical.choice` and `Quot.sound`; `leanchecker`
+replays it in about 80 s. The witnesses are A375071's terms for $n <= 29$ and published upper bounds
+for $n = 30, dots, 35$ @LeandreJack (KentaKitamura first posted $n = 30, dots, 33$ on the
+erdosproblems.com forum; Sharvil Kesarwani's forum values for $n = 34, 35$ fail, and @LeandreJack
+corrected them). That each of them works was already known from
+valuation checks; what the proof adds is that no computation outside the kernel is trusted (the
+compiler is not; the kernel's built-in big-number arithmetic is, as for any `decide +kernel`
+proof), and the criterion as a theorem. Minimality is not claimed. Related Lean work: Justin Dehorty's search
+for problem \#396 @Dehorty396 formalizes carry facts of the same kind (the "Small Prime
+Barrier": in a witness block, governor failures at primes $q >= 2h + 1$ are impossible, $h + 1$ being the block length), used
+there to make a sieve complete; it does not contain the criterion above or per-witness proofs.
+
+Given afterwards to the harness as a task (statement only, Mathlib only), the criterion was proved
+in 2 attempts without hints and in 3 with a proof sketch (one attempt ended in a CLI error with
+no answer): one sample each, 2.00 USD in all at list price. The same model had written the proof
+in the module an hour earlier, and the accepted proof follows it closely, so this measures the
+model reproducing its own argument, not an independent proof.
+
 = Limitations
 
 - The statements for $n != 4$ are author-formalized: checked against one definition and
@@ -254,7 +296,8 @@ compiled search, not the kernel; the trust caveat of Section 3 applies.
 - The eval tasks are public and may be in the training data; the \#389 statements for
   $n != 4$ are not in formal-conjectures (as of `5bd8bfb9`), but the idea of the certificate
   (Legendre's formula) is textbook material.
-- `native_decide` puts the Lean compiler in the trusted base.
+- `native_decide` puts the Lean compiler in the trusted base (for the harness proofs with $n >= 5$; the
+  existence proof for $n <= 35$ does not use it).
 - The model's code is elaborated in the same Lean process that checks it. Code that runs during
   elaboration is kept out by the token filter alone; the robust fix is to compile the model's
   file and replay its declarations through the kernel in a separate process, as
@@ -274,16 +317,19 @@ the measured setup that produced them.
 
 = Next steps
 
-Generalizing the $n = 12$ certificate into one theorem parametrized by $n$ and $K$ would reduce
-each further $n$ to a single computation; $n = 13, 14$ ($K approx 3.6 dot 10^6$, $8.0 dot 10^6$)
-look reachable, $n = 18$ ($K approx 2.6 dot 10^8$) is a stretch. A second backend running an
+Given a witness $k$, the governor criterion reduces existence for a further $n$ to one
+certificate (kernel trial division limits how large its prime factors can be), but neither
+A375071, A375077 nor @LeandreJack lists a witness beyond $n = 35$. For minimality, the criterion
+offers a refutation of each $k < K$ by a prime factor of a governor (its cost not measured), but
+the number of $k$ grows with $K$: $n = 13, 14$ ($K approx 3.6 dot 10^6$, $8.0 dot 10^6$) look reachable, $n = 18$
+($K approx 2.6 dot 10^8$) is a stretch. A second backend running an
 open Lean prover model locally would give a direct comparison on the same eval and checker. The
 short proofs ($n <= 7$) fit formal-conjectures' guidelines; the longer ones would be linked from
 there.
 
 #v(0.6em)
 #text(size: 9pt)[*Disclosure.* The proofs in Section 5 were written by Claude Opus 5.5 inside the
-harness; the harness, checker and this report were written by the author with Claude Code
+harness, those in Section 6 by Claude Opus 5.5 in an interactive Claude Code session; the harness, checker and this report were written by the author with Claude Code
 (Anthropic). Code, tasks, logs and proofs are in the repository.]
 
 #bibliography("refs.bib", style: "ieee")

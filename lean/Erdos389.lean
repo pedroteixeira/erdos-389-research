@@ -11,3 +11,5 @@ import Erdos389.MehtaEleven
 import Erdos389.MehtaTwelve
 import Erdos389.Defs
 import Erdos389.Table
+import Erdos389.Governors
+import Erdos389.Exists

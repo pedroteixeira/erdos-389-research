@@ -21,9 +21,20 @@ has the n = 4 case (k = 207) proved in Lean.
   formal-conjectures' `mehta_four`), up to k = 3,648,830. From n = 10 on, the model replaced
   brute force with a p-adic certificate (Legendre's formula, proved sound in Lean). The proof
   modules import Mathlib only and build on their own (`lean/`); `leanchecker` replays them
-  through the kernel (11 proof modules, plus the definition/table/upstream modules: 14).
-  **Trust:** every proof for n ≥ 5 rests on `native_decide`, so the Lean compiler is trusted;
+  through the kernel (now 16 modules: these 11, `Governors` and `Exists` below, and the
+  definition/table/upstream modules). **Trust:** each `Mehta*` proof for n ≥ 5 (8 of these 11) rests on `native_decide`, so the Lean compiler is trusted;
   the kernel replay does not re-run those computations.
+- **A witness for every n ≤ 35, kernel-checked** (`exists_of_le_35`: the body of
+  formal-conjectures' `erdos_389` for n ≤ 35; k up to 2·10^16). It rests on a general Lean
+  theorem, the *governor criterion*: n(n+1)⋯(n+k−1) ∣ (n+k)⋯(n+2k−1) iff Legendre's inequality
+  holds at the primes dividing the ⌈(n−1)/2⌉ numbers N, N−1, … (N = n+k−1), plus its Kummer
+  form; then per n a certificate (factorizations of those numbers) checked by the kernel. **No
+  `native_decide`**: only `propext`, `Classical.choice`, `Quot.sound`. Minimality is not
+  claimed (the k are A375071's terms for n ≤ 29 and published upper bounds for n = 30–35), and
+  that each k works was already known by computation; what's new is the formal proof (as far as
+  we found, no earlier one covers n ≥ 13). Written by Claude in an interactive session; given
+  afterwards to the harness as a task, the criterion was proved in 2 attempts without hints
+  (3 with a proof sketch), reproducing its own earlier argument. See RESULTS.md.
 - **Eval on 19 theorems already proved in formal-conjectures:** 18/19, 11 on the first attempt
   (two of the eight first-attempt failures were the harness's own splicing, not the model's
   proof; see RESULTS.md).
@@ -52,6 +63,7 @@ Lean checks a proof of the Lean statement, not that the statement is the problem
 | 8, 9 | 8171, 8170 | ours | exhaustive search | harness, bounded `native_decide` | too long for the repo |
 | 10, 11 | 45144, 45143 | ours | exhaustive search | harness, p-adic certificate | too long for the repo |
 | 12 | 3648830 | ours | divisibility at k only (`check_oeis.py`); minimality only in Lean | harness, p-adic certificate | too long for the repo |
+| 1–35 (existence only) | A375071 (n ≤ 29), upper bounds (n = 30–35) | upstream `erdos_389`'s body, n ≤ 35 | valuation check at every relevant prime (`certs.py`) | interactive session, governor criterion + kernel-checked certificates | not proposed |
 
 - **"ours"** means written by us in the shape of upstream's `mehta_four`, changing only n
   and k; these statements have not been reviewed upstream (n ≤ 7 are in the open PR).
@@ -66,8 +78,14 @@ Lean checks a proof of the Lean statement, not that the statement is the problem
   that upstream's `mehta_four` *is* `LeastK 4 207`, and that `LeastK` yields the upstream main
   statement `erdos_389` (its type is read with `type_of%`, so an upstream change breaks the
   build).
-- **k values** are OEIS A375071's a(n−1) (the sequence has offset 0).
-- **Trust:** every proof for n ≥ 5 uses `native_decide` (the Lean compiler is trusted;
+- **k values** are OEIS A375071's a(n−1) (the sequence has offset 0); for n = 30–35, the
+  upper-bound witnesses tabulated in Leandre Jack's
+  [`erdos-computations`](https://github.com/leandrejack-afk/erdos-computations/tree/main/e389)
+  (with its corrected n = 34, 35).
+- **Existence for n ≤ 35.** `Erdos389Upstream.upstream_main_of_ge_36` derives upstream
+  `erdos_389` (its type read with `type_of%`) from the cases n ≥ 36 plus `exists_of_le_35`, so
+  the latter's statement is upstream's body.
+- **Trust:** every `Mehta*` proof for n ≥ 5 uses `native_decide` (the Lean compiler is trusted;
   `leanchecker` accepts its auxiliary axioms and does not redo the computation); n = 1–3 use
   only `propext`, `Classical.choice`, `Quot.sound`.
 
@@ -80,11 +98,11 @@ Lean checks a proof of the Lean statement, not that the statement is the problem
 | `harness/report.py` | JSONL log → Markdown table |
 | `tasks/eval/` | eval tasks (reference proofs in `tasks/eval/ref/`, never shown to the model) |
 | `tasks/erdos-389/` | new cases: minimal k for n ≠ 4 |
-| `problems/erdos-389/` | minimal-k computation and notes |
+| `problems/erdos-389/` | minimal-k computation, notes, and `certs.py` (the n ≤ 35 certificates) |
 | `runs/` | one JSONL per run: prompt, response, Lean output, verdict, time, tokens |
 | `paper/` | technical report (Typst source + PDF) |
 | `docs/` | the problem's history for a general audience (Markdown + PDF) |
-| `lean/` | the Erdős #389 proofs as a standalone Lean project (Mathlib only): `lake build`, then `./check.sh` for a kernel replay with `leanchecker` |
+| `lean/` | the Erdős #389 proofs as a standalone Lean project (Mathlib only): `lake build`, then `./check.sh` for a kernel replay with `leanchecker`; `Erdos389/Governors.lean` (the general criterion) and `Erdos389/Exists.lean` (n ≤ 35) |
 
 ## The checker
 
@@ -140,11 +158,16 @@ loading Mathlib (~60 GB); `lean/check.sh` goes module by module.
 
 ## AI use
 
-Claude (Anthropic) wrote the harness, the checker, the texts and, inside the harness, every
-proof (Claude Opus 5.5). Each proof was accepted by Lean through the checker, re-verified with
-its final version, built standalone and replayed by `leanchecker`; the checker was reviewed by
-OpenAI's Codex; the claims were reviewed adversarially by a fresh-context Claude reviewer
-(`REVIEW.md`); the proofs were partially reviewed by hand.
+Claude (Anthropic; Claude Opus 5.5) wrote the harness, the checker, the texts and every proof:
+the minimality proofs inside the harness; the governor criterion and the n ≤ 35 certificates
+(`Governors.lean`, `Exists.lean`, `certs.py`) in an interactive Claude Code session. The harness
+proofs were accepted by Lean through the checker, re-verified with its final version, built
+standalone and replayed by `leanchecker`. The n ≤ 35 modules were built in the private lab
+workspace this repository is exported from (same Lean, Mathlib and formal-conjectures pins) and
+replayed by `leanchecker`; their standalone build here was not run. The checker and the n ≤ 35
+change were reviewed by OpenAI's Codex; the claims were reviewed adversarially by fresh-context
+Claude reviewers (`REVIEW.md`); the harness proofs were partially reviewed by hand, the n ≤ 35
+modules were not.
 
 ## License
 

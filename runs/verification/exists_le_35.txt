@@ -1,0 +1,74 @@
+Lean files and certs.py at lab commit d6a2d78 (branch erdos-389-exists-35).
+
+== python3 problems/erdos-389/certs.py
+1 1 divides | governors agree
+2 5 divides | governors agree
+3 4 divides | governors agree
+4 207 divides | governors agree
+5 206 divides | governors agree
+6 2475 divides | governors agree
+7 984 divides | governors agree
+8 8171 divides | governors agree
+9 8170 divides | governors agree
+10 45144 divides | governors agree
+11 45143 divides | governors agree
+12 3648830 divides | governors agree
+13 3648829 divides | governors agree
+14 7979077 divides | governors agree
+15 7979076 divides | governors agree
+16 58068862 divides | governors agree
+17 58068861 divides | governors agree
+18 255278295 divides | governors agree
+19 255278294 divides | governors agree
+20 1019547825 divides | governors agree
+21 1019547824 divides | governors agree
+22 17609764973 divides | governors agree
+23 17609764972 divides | governors agree
+24 1070858041562 divides | governors agree
+25 1070858041561 divides | governors agree
+26 5048891644621 divides | governors agree
+27 5048891644620 divides | governors agree
+28 18253129921815 divides | governors agree
+29 18253129921814 divides | governors agree
+30 359503904702161 divides | governors agree
+31 359503904702160 divides | governors agree
+32 2394789405254690 divides | governors agree
+33 2394789405254689 divides | governors agree
+34 20021368432952066 divides | governors agree
+35 20021368432952065 divides | governors agree
+forum value n=34 k=20021368432952132: fails at 18 primes, smallest 67
+forum value n=35 k=20021368432952131: fails at 18 primes, smallest 67
+
+== just erdos389 build (modules rebuilt in this run)
+✔ [9002/9007] Built Erdos389.Governors (2.6s)
+✔ [9003/9007] Built Erdos389.Exists (84s)
+✔ [9006/9007] Built Erdos389Upstream (2.2s)
+Build completed successfully (9007 jobs).
+
+== just erdos389 check
+cd <lab>/erdos-389/.. && LEAN_WORKSPACE=<lab>/erdos-389/.. <lab>/erdos-389/scripts/capped.sh <lab>/erdos-389/lean/check.sh
+ok Erdos389.Defs (3s)
+ok Erdos389.Exists (82s)
+ok Erdos389.Governors (3s)
+ok Erdos389.MehtaEight (3s)
+ok Erdos389.MehtaEleven (3s)
+ok Erdos389.MehtaFive (3s)
+ok Erdos389.MehtaNine (3s)
+ok Erdos389.MehtaOne (3s)
+ok Erdos389.MehtaSeven (3s)
+ok Erdos389.MehtaSix (3s)
+ok Erdos389.MehtaTen (3s)
+ok Erdos389.MehtaThree (3s)
+ok Erdos389.MehtaTwelve (3s)
+ok Erdos389.MehtaTwo (3s)
+ok Erdos389.Table (3s)
+ok Erdos389Upstream (3s)
+all modules replayed by the kernel
+
+== #print axioms (lake env lean on a file importing Erdos389Upstream)
+'Erdos389.good_iff_choose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos389.good_iff_governors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos389.cond_iff_carries' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos389.good_of_certOK' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos389.exists_of_le_35' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos389.upstream_main_of_ge_36' depends on axioms: [propext, Classical.choice, Quot.sound]

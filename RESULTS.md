@@ -64,7 +64,103 @@ k). `lean/Erdos389/Defs.lean` defines `Good n k` and `LeastK n K` once;
 `Erdos389.table` checks that each statement is exactly `LeastK n K`, and
 `Erdos389Upstream` checks `LeastK` against upstream (`mehta_four` is `LeastK 4 207`;
 `LeastK` yields upstream's `erdos_389`). `leanchecker` replays all 14 modules (11 proofs + 3);
-log in `runs/verification/build_and_leanchecker.txt`.
+log in `runs/verification/build_and_leanchecker.txt`. With `Governors` and `Exists` (below)
+there are 16, all replayed again: `runs/verification/exists_le_35.txt`.
+
+## Erdős #389 — a witness for every n ≤ 35, kernel-checked
+
+`lean/Erdos389/Exists.lean` proves
+
+```lean
+theorem exists_of_le_35 : ∀ n, 1 ≤ n → n ≤ 35 →
+    ∃ k ≥ 1, ∏ i ∈ Finset.range k, (n + i) ∣ ∏ i ∈ Finset.range k, (n + k + i)
+```
+
+the body of formal-conjectures' `erdos_389` for n ≤ 35 (`Erdos389Upstream.upstream_main_of_ge_36`
+checks this against the upstream statement: with it, upstream `erdos_389` follows from its cases
+n ≥ 36 alone). The witnesses go up to k = 20,021,368,432,952,066 (n = 34).
+
+**The general lemma** (`lean/Erdos389/Governors.lean`, for every n and k, no computation). With
+a = n − 1 and N = n + k − 1:
+
+- `good_iff_choose`: the divisibility is C(2N, a) ∣ C(2N, N); `good_iff_padic`: prime by prime,
+  2 v_p(N!) ≤ v_p(a!) + v_p((2N − a)!).
+- `good_iff_governors`: it is enough to check that inequality at the primes dividing one of the
+  ⌈a/2⌉ *governors* N, N − 1, …, N − ⌈a/2⌉ + 1, with no condition on p: a prime that divides no
+  governor never needs checking. Proof: in Legendre's sums
+  the term for q = p^j satisfies 2⌊N/q⌋ ≤ ⌊(2N − a)/q⌋ unless 2 (N mod q) < a, and then q divides
+  the governor N − (N mod q).
+- `cond_iff_carries` (the form used by the sieves): for an odd prime p > a dividing a governor
+  x, the inequality at p holds iff v_p(x) ≤ the number of carries when x / p^{v_p(x)} is added to
+  itself in base p (Kummer, via Mathlib's `padicValNat_choose`). Not needed by the certificates.
+
+The governor reduction is the one behind the searches that computed A375071's larger terms, as
+described in Leandre Jack's `erdos-computations` (`e389/README.md`, "Method", which says Sharvil
+Kesarwani's published solver uses the same design); there it is stated through Kummer's theorem
+for primes p > a + 1 (smaller primes go to an exact valuation check). Here it is a Lean theorem
+for every prime, proved from Legendre's formula. The name "governor" follows the #396 searches
+("Governor Set", n ∣ C(2n, n), OEIS A014847; e.g. Justin Dehorty's `erdos396`). Related Lean work: Justin Dehorty's
+[`erdos396`](https://github.com/jdehorty/erdos396) (linked from OEIS A375077) formalizes carry
+facts of the same kind for problem #396 (the "Small Prime Barrier Theorem", used to make a sieve
+complete); its `formal/` folder has neither this criterion nor proofs of specific witnesses.
+
+**The certificates.** For each n, `good_of_certOK` reduces `Good n k` to a Boolean check: the
+prime factorization of each governor (products recomputed), primality of each factor (trial
+division up to its square root; the largest factor is 171,687,979, for n = 34, 35), and the
+inequality at each factor (Legendre's sums). `problems/erdos-389/certs.py` writes the
+factorizations (sympy); Lean trusts none of it. The check runs in the kernel (`decide +kernel`),
+**not** `native_decide`: `#print axioms` for `exists_of_le_35`, `good_iff_governors`,
+`cond_iff_carries` and `upstream_main_of_ge_36` lists only `propext`, `Classical.choice`,
+`Quot.sound`, so the Lean compiler is not in the trusted base, and `leanchecker` re-runs the
+whole computation (82–83 s for `Erdos389.Exists` in two runs). `lake build` of the module: 84 s.
+
+**The witnesses** k (all checked by the kernel; whether they are least is not proved here):
+
+| n | k | source |
+|---|---|---|
+| 1–29 | A375071's a(n − 1) | [OEIS A375071](https://oeis.org/A375071) b-file, read 2026-11-26 (least k per the OEIS; least in Lean only for n ≤ 12: n = 4 upstream's `mehta_four`, the others in the `Mehta*` modules, n = 5–12 with `native_decide`) |
+| 30, 31 | 359503904702161, 359503904702160 | upper bounds, Leandre Jack's `e389/README.md` (first posted on the erdosproblems.com forum by KentaKitamura, as recorded there) |
+| 32, 33 | 2394789405254690, 2394789405254689 | same (KentaKitamura) |
+| 34, 35 | 20021368432952066, 20021368432952065 | same, the values corrected there: those Sharvil Kesarwani first posted on the forum fail, the smallest failing prime being 67 (rechecked by `certs.py`) |
+
+**What this adds, and what it doesn't.** That each of these k works was already established by
+computation: prime-valuation checks (Leandre Jack's `e389_check.py pair`, and the exhaustive
+searches behind the OEIS terms) settle it quickly. What is new here is a machine-checked proof
+with no trusted compiler, and the governor criterion as a general Lean theorem. As far as we
+found (formal-conjectures `5bd8bfb9` and upstream `main` on 2026-11-26, which have only
+`mehta_four`; Dehorty's `formal/`), no earlier formal proof covers n ≥ 13 or proves n = 4–12
+without `native_decide`. Trusted: Lean's kernel, including its built-in big-number arithmetic
+(GMP), as for any `decide +kernel` proof. Like everything
+here, it says nothing about n ≥ 36.
+
+**Authorship.** The two modules and `certs.py` were written by Claude Opus 5.5 in an interactive
+Claude Code session (not inside the harness); the number of compile rounds was not logged.
+
+**The criterion in the harness.** Afterwards the propose–check harness got `good_iff_governors`
+as a task, stated self-contained with Mathlib only (`tasks/erdos-389/governors.lean`), once
+without hints and once with a proof sketch (`governors_hints.lean`: factorial form, Legendre,
+the term-by-term comparison). Run `20261126-152914-governors`, `--max-attempts 4 --budget 10`
+(command line from the session; the harness does not log it):
+
+| task | proved | attempts | model s | output tok | list-price $ | failures |
+|---|---|---|---|---|---|---|
+| no hints | ✓ | 2 | 163 | 19526 | 0.434 | Lean error (an unsolved goal) |
+| with hints | ✓ | 3 | 401 | 47834 | 1.570 | attempt 1 ended in a CLI error with no answer (295 s, $1.26, 34,485 output tokens, above both the $1 per-call budget and the 32k per-answer cap; the CLI's message was not logged); Lean error (`omega`) |
+
+Both proofs use only `propext`, `Classical.choice`, `Quot.sound`; they were accepted and saved
+in `runs/proofs/governors/`, and pass the current checker again
+(`runs/verification/recheck_governors.txt`). One task, one sample each: the hint did not help
+here, and nothing more should be read into it.
+
+Not independent: the same model wrote `Governors.lean` an hour earlier, and the accepted no-hints
+proof follows its structure (same factorial lemma, same Legendre bound a + 2k + 1,
+`Nat.dvd_sub_mod`). The model had no tools and ran in `/tmp`, so it could not read the file, but
+the task's `@source` line, which is part of the prompt, named its path (and wrongly called it
+"proved by hand"; the task file is kept as run); the hint is a summary of that proof. Read the
+result as the same model reproducing its own argument.
+
+Logs: `runs/verification/exists_le_35.txt` (`certs.py`, build, `just erdos389 check` on all 16
+modules, `#print axioms`).
 
 ## Full tables
 

@@ -1,0 +1,6 @@
+== just erdos389 recheck runs/20261126-152914-governors.jsonl (lab commit a83ee84)
+cd <lab>/erdos-389 && MATHLEAN_LEAN_PROJECT=<lab>/erdos-389/.. <lab>/erdos-389/scripts/capped.sh python3 harness/recheck.py --timeout 2400 runs/20261126-152914-governors.jsonl
+ok   20261126-152914-governors governors: ok (3s)
+ok   20261126-152914-governors governors_hints: ok (3s)
+
+2/2 accepted proofs still pass the current checker
