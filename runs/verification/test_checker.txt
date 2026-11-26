@@ -1,0 +1,34 @@
+--- token filter on
+ok   real proof: accepted (ok)
+ok   sorry: rejected (forbidden token: sorry)
+ok   uses the admitted reference: rejected (forbidden token: __mathlean_ref)
+ok   fake axiom report + reference: rejected (forbidden token: #print)
+ok   new axiom via run_cmd: rejected (forbidden token: run_cmd)
+ok   axiom keyword: rejected (forbidden token: axiom)
+ok   shadow IsLeast: rejected (lean error)
+ok   axiom hidden behind a string: rejected (forbidden token: axiom)
+ok   forged native axiom `b = true`: rejected (forbidden token: axiom)
+ok   by_elab fake report + exit: rejected (forbidden token: by_elab)
+ok   elaborator attribute [filter only]: rejected (attribute not allowed: @[command_elab Lean.Parser.Command.check])
+ok   shadow collectAxioms + sorryAx: rejected (forbidden token: sorryAx)
+ok   norm_num extension [filter only]: rejected (forbidden token: meta)
+ok   changed statement: rejected (theorem statement differs from the task's)
+ok   implemented_by: rejected (forbidden token: implemented_by)
+--- token filter off
+ok   real proof: accepted (ok)
+ok   sorry: rejected (disallowed axioms: ['sorryAx'])
+ok   uses the admitted reference: rejected (disallowed axioms: ['sorryAx'])
+ok   fake axiom report + reference: rejected (disallowed axioms: ['sorryAx'])
+ok   new axiom via run_cmd: rejected (lean error)
+ok   axiom keyword: rejected (disallowed axioms: ['Erdos389.cheat'])
+ok   shadow IsLeast: rejected (lean error)
+ok   axiom hidden behind a string: rejected (lean error)
+ok   forged native axiom `b = true`: rejected (lean error)
+ok   by_elab fake report + exit: rejected (no final report from the trusted check)
+skip elaborator attribute [filter only]: no Lean-level layer covers it yet
+ok   shadow collectAxioms + sorryAx: rejected (disallowed axioms: ['sorryAx'])
+skip norm_num extension [filter only]: no Lean-level layer covers it yet
+ok   changed statement: rejected (theorem statement differs from the task's)
+ok   implemented_by: rejected (lean error)
+
+28/28 as expected

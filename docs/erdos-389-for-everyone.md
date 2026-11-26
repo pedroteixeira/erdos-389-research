@@ -102,9 +102,9 @@ since. It grows fast and erratically:
 | 25 | 1,070,858,041,561 |
 | 28 | 18,253,129,921,815 |
 
-For $n = 4$ there is a striking near miss: at $k = 206$ every prime balances
-except 2, which shows up $204$ times in the first block and $203$ times in the
-second. One factor of two short.
+For $n = 4$ there is a striking near miss: at $k = 206$ only two primes fall
+short. The prime 2 shows up $204$ times in the first block and $203$ times in the
+second, and the prime 13 shows up $17$ times against $16$.
 
 Two patterns stand out. First, the values come in **pairs**: $207$ and $206$,
 $8171$ and $8170$, $45144$ and $45143$. In each pair the two solutions end at the
@@ -136,8 +136,9 @@ Most of what is known came from public discussion between 2025 and 2026:
   coefficients, and proposed a pattern linking even and odd $n$ that was
   refuted within the hour.
 - **Feb–Mar 2026.** Searches pushed the exact values to $n = 25$, where the answer
-  turned out to be about a trillion. Terence Tao pointed out the change of
-  variables linking #389 and #396.
+  turned out to be about a trillion. Sharvil Kesarwani connected #389 with #396
+  (noted on the OEIS entry), and Terence Tao wrote the change of variables out
+  explicitly on the forum.
 - **Aug–Sep 2026.** Upper bounds appeared up to $n = 35$, with $k$ around $2 \times
   10^{16}$, and the values for $n = 28$ and $29$ were shown to be exact. Several
   of these computations were openly done with help from AI models.

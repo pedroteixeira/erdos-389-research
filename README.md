@@ -10,7 +10,8 @@ pointed at new ones.
 First target: [Erdős problem #389](https://www.erdosproblems.com/389) —
 is there, for every n ≥ 1, a k with n(n+1)…(n+k−1) | (n+k)…(n+2k−1)? The
 problem is open; the smallest k is known numerically for small n
-([OEIS A375071](https://oeis.org/A375071), Bhavik Mehta), and
+(Bhavik Mehta, per [erdosproblems.com/389](https://www.erdosproblems.com/389); now
+[OEIS A375071](https://oeis.org/A375071)), and
 [formal-conjectures](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/389.lean)
 has the n = 4 case (k = 207) proved in Lean.
 
@@ -18,12 +19,17 @@ has the n = 4 case (k = 207) proved in Lean.
 
 - **Lean proofs of the least k for n = 1, 2, 3 and 5–12** (`IsLeast`, same statement as
   formal-conjectures' `mehta_four`), up to k = 3,648,830. From n = 10 on, the model replaced
-  brute force with a p-adic certificate (Legendre's formula, proved sound in Lean). The proofs
-  build on their own (`lean/`, Mathlib only) and `leanchecker` replays all 11 modules through
-  the kernel.
-- **Eval on 19 theorems already proved in formal-conjectures:** 18/19, 11 on the first attempt.
-- **Checker:** hardened through five review rounds; 15 adversarial cases (14 cheats), all
-  rejected; every accepted proof (29) re-verified with the final version.
+  brute force with a p-adic certificate (Legendre's formula, proved sound in Lean). The proof
+  modules import Mathlib only and build on their own (`lean/`); `leanchecker` replays them
+  through the kernel (11 proof modules, plus the definition/table/upstream modules: 14).
+  **Trust:** every proof for n ≥ 5 rests on `native_decide`, so the Lean compiler is trusted;
+  the kernel replay does not re-run those computations.
+- **Eval on 19 theorems already proved in formal-conjectures:** 18/19, 11 on the first attempt
+  (two of the eight first-attempt failures were the harness's own splicing, not the model's
+  proof; see RESULTS.md).
+- **Checker:** hardened through five automated review rounds *after* the runs above; 15
+  adversarial cases (14 cheats), all rejected; every accepted proof (29) then re-verified with
+  the final version. The model's code still runs in the checking process (see "Known limit").
 - **Cost:** about 12 USD of model tokens at API list prices, run on a Claude subscription.
 
 Details in [`RESULTS.md`](RESULTS.md), the technical report [`paper/main.pdf`](paper/main.pdf),
@@ -33,6 +39,37 @@ and, for a non-technical introduction to the problem,
 
 This does not settle the open problem: one n at a time can never show that k exists for
 every n.
+
+## Provenance of each result
+
+Lean checks a proof of the Lean statement, not that the statement is the problem. So, per n:
+
+| n | least k | statement | k cross-checked outside Lean | proof | upstream |
+|---|---|---|---|---|---|
+| 1, 2, 3 | 1, 5, 4 | ours | exhaustive search (`min_k.py`) | harness, `interval_cases` + `decide`/`norm_num` | [PR #8335](https://github.com/google-deepmind/formal-conjectures/pull/8335), under review (see below) |
+| 5, 6, 7 | 206, 2475, 984 | ours | exhaustive search (`min_k.py`) | harness, bounded `native_decide` | [PR #8335](https://github.com/google-deepmind/formal-conjectures/pull/8335), under review (see below) |
+| 4 | 207 | formal-conjectures | — | formal-conjectures (PR #4131) | merged |
+| 8, 9 | 8171, 8170 | ours | exhaustive search | harness, bounded `native_decide` | too long for the repo |
+| 10, 11 | 45144, 45143 | ours | exhaustive search | harness, p-adic certificate | too long for the repo |
+| 12 | 3648830 | ours | divisibility at k only (`check_oeis.py`); minimality only in Lean | harness, p-adic certificate | too long for the repo |
+
+- **"ours"** means written by us in the shape of upstream's `mehta_four`, changing only n
+  and k; these statements have not been reviewed upstream (n ≤ 7 are in the open PR).
+- **The PR's proofs are not the harness's.** For the upstream PR, the n ≤ 7 proofs were
+  rewritten (outside the harness, by Claude in an interactive session) into one template, as
+  `mehta_four`, with bounded `native_decide`, and rebuilt on upstream `main`; for n = 1, 2, 3
+  and 6 they differ from the harness proofs in `lean/`.
+- **One definition.** `lean/Erdos389/Defs.lean` defines `Good n k` (the divisibility, as in
+  upstream's `erdos_389`) and `LeastK n K`. `Erdos389.Table` makes Lean check that every
+  hand-written statement is exactly `LeastK n K`, so a drifted copy would not compile.
+- **Against upstream.** `lean/Erdos389Upstream.lean` imports formal-conjectures and checks
+  that upstream's `mehta_four` *is* `LeastK 4 207`, and that `LeastK` yields the upstream main
+  statement `erdos_389` (its type is read with `type_of%`, so an upstream change breaks the
+  build).
+- **k values** are OEIS A375071's a(n−1) (the sequence has offset 0).
+- **Trust:** every proof for n ≥ 5 uses `native_decide` (the Lean compiler is trusted;
+  `leanchecker` accepts its auxiliary axioms and does not redo the computation); n = 1–3 use
+  only `propext`, `Classical.choice`, `Quot.sound`.
 
 ## Layout
 
@@ -106,7 +143,8 @@ loading Mathlib (~60 GB); `lean/check.sh` goes module by module.
 Claude (Anthropic) wrote the harness, the checker, the texts and, inside the harness, every
 proof (Claude Opus 5.5). Each proof was accepted by Lean through the checker, re-verified with
 its final version, built standalone and replayed by `leanchecker`; the checker was reviewed by
-OpenAI's Codex, and everything by hand.
+OpenAI's Codex; the claims were reviewed adversarially by a fresh-context Claude reviewer
+(`REVIEW.md`); the proofs were partially reviewed by hand.
 
 ## License
 

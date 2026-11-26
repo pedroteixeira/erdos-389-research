@@ -1,0 +1,129 @@
+== build
+cd <lab> && <lab>/erdos-389/scripts/capped.sh lake build Erdos389 Erdos389Upstream
+warning: erdos-389/lean/Erdos389/MehtaThree.lean:31:4: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: erdos-389/lean/Erdos389/MehtaThree.lean:28:8: this tactic is never executed
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: erdos-389/lean/Erdos389/MehtaThree.lean:35:10: this tactic is never executed
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: erdos-389/lean/Erdos389/MehtaThree.lean:36:10: this tactic is never executed
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: erdos-389/lean/Erdos389/MehtaThree.lean:28:8: Unused tactic linter: `norm_num [Finset.prod_range_succ]` does nothing
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: erdos-389/lean/Erdos389/MehtaThree.lean:35:10: Unused tactic linter: `(norm_num [Finset.prod_range_succ] at hd)` does nothing
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: erdos-389/lean/Erdos389/MehtaThree.lean:36:10: Unused tactic linter: `(simp [Finset.prod_range_succ] at hd; omega)` does nothing
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: erdos-389/lean/Erdos389/MehtaFive.lean:25:8: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+warning: erdos-389/lean/Erdos389/MehtaFive.lean:29:8: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+warning: erdos-389/lean/Erdos389/MehtaFive.lean:32:4: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: erdos-389/lean/Erdos389/MehtaTwo.lean:32:4: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: erdos-389/lean/Erdos389/MehtaTwo.lean:28:8: this tactic is never executed
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: erdos-389/lean/Erdos389/MehtaTwo.lean:36:10: this tactic is never executed
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: erdos-389/lean/Erdos389/MehtaTwo.lean:28:8: Unused tactic linter: `decide` does nothing
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: erdos-389/lean/Erdos389/MehtaTwo.lean:36:10: Unused tactic linter: `(revert hd; decide)` does nothing
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: erdos-389/lean/Erdos389/MehtaSeven.lean:30:8: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+warning: erdos-389/lean/Erdos389/MehtaSeven.lean:34:8: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+warning: erdos-389/lean/Erdos389/MehtaSeven.lean:37:4: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: erdos-389/lean/Erdos389/MehtaOne.lean:26:10: This simp argument is unused:
+  Finset.prod_range_one
+Hint: Omit it from the simp argument list.
+  [apply] simp
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: erdos-389/lean/Erdos389/MehtaSix.lean:39:15: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+warning: erdos-389/lean/Erdos389/MehtaSix.lean:42:15: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+warning: erdos-389/lean/Erdos389/MehtaSix.lean:45:4: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: erdos-389/lean/Erdos389/MehtaTen.lean:23:2: Try this: 
+  haveI̵
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: erdos-389/lean/Erdos389/MehtaTen.lean:39:2: Try this: 
+  haveI̵
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: erdos-389/lean/Erdos389/MehtaTwelve.lean:53:4: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: erdos-389/lean/Erdos389/MehtaTwelve.lean:62:2: Try this: 
+  haveI̵
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: erdos-389/lean/Erdos389/MehtaTwelve.lean:198:4: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: erdos-389/lean/Erdos389/MehtaEleven.lean:99:8: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+warning: erdos-389/lean/Erdos389/MehtaEleven.lean:102:8: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+warning: erdos-389/lean/Erdos389/MehtaEleven.lean:105:4: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+Build completed successfully (9005 jobs).
+== check
+cd <lab> && LEAN_WORKSPACE=<lab> <lab>/erdos-389/scripts/capped.sh <lab>/erdos-389/lean/check.sh
+ok Erdos389.Defs (3s)
+ok Erdos389.MehtaEight (3s)
+ok Erdos389.MehtaEleven (4s)
+ok Erdos389.MehtaFive (3s)
+ok Erdos389.MehtaNine (3s)
+ok Erdos389.MehtaOne (3s)
+ok Erdos389.MehtaSeven (3s)
+ok Erdos389.MehtaSix (3s)
+ok Erdos389.MehtaTen (3s)
+ok Erdos389.MehtaThree (3s)
+ok Erdos389.MehtaTwelve (4s)
+ok Erdos389.MehtaTwo (4s)
+ok Erdos389.Table (3s)
+ok Erdos389Upstream (3s)
+all modules replayed by the kernel
+== done
+exit=0

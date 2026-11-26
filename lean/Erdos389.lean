@@ -9,3 +9,5 @@ import Erdos389.MehtaNine
 import Erdos389.MehtaTen
 import Erdos389.MehtaEleven
 import Erdos389.MehtaTwelve
+import Erdos389.Defs
+import Erdos389.Table

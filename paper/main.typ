@@ -30,10 +30,12 @@
   `native_decide` axiom; an adversarial suite of 14 cheats is rejected, 12 of them even with
   its token filter switched off. On 19 theorems already proved in Google DeepMind's formal-conjectures the harness
   proves 18 (11 on the first attempt). It then proves, for every $n <= 12$ except the known $n = 4$,
-  that the tabulated $k$ is the least: 11 statements not previously formalized, up to
+  that the tabulated $k$ is the least: 11 statements not in formal-conjectures, up to
   $k = 3","648","830$. From $n = 10$ on, multiplying the blocks out is too slow, and the model
   switched, unprompted, to a certificate based on Legendre's formula, proved sound in Lean and
-  checked by `native_decide`. Total model cost: about 12 USD at API list prices. This settles
+  checked by `native_decide`. Every proof for $n >= 5$ rests on `native_decide`, so the Lean
+  compiler is trusted, and the model's code runs in the checking process (Section 3). Total
+  model cost: about 12 USD at API list prices. This settles
   nothing about the open problem; it is a measured account of what an LLM-in-the-loop setup does
   on a narrow, checkable task.
 ]
@@ -59,8 +61,9 @@ and the results.
 + A propose--check--retry harness (about 400 lines of Python) with per-call, per-task and
   per-run budgets and a JSONL log of every attempt (prompt, answer, Lean output, time, tokens).
 + A checker designed against a model that might game it, with an adversarial test suite run
-  with and without its cheapest layer (Section 3). Two of its holes were found by an automated
-  code review and closed before any result below was counted.
+  with and without its cheapest layer (Section 3). Its holes were found by an automated code
+  review (five rounds) after the runs below; every accepted proof was then re-run through the
+  final checker.
 + An evaluation on 19 already-proved theorems (Section 4) and Lean proofs that the tabulated
   $k_"min" (n)$ is minimal for $n in {1, 2, 3, 5, dots, 12}$ (Section 5), including the
   certificate-based proofs for $n >= 10$.
@@ -73,8 +76,9 @@ model, extracts a Lean code block from the answer, and hands it to the checker. 
 first verified proof, after a fixed number of attempts, or when a budget runs out.
 
 The model is called through the Claude Code CLI in non-interactive mode with no tools and a
-short system prompt of our own, at effort `high`; the answer is capped at 32k output tokens
-after two early answers ran for about 14 minutes each. Each call reports its token usage, which
+short system prompt of our own, at effort `high`. Three answers ran for about 13--14 minutes
+each (one eval task, $n = 9$, $n = 12$); a 32k output-token cap was added afterwards and
+applied to none of the runs reported here. Each call reports its token usage, which
 the log converts to an API list-price cost; that figure is used as a comparable metric
 throughout. Lean 4.33.1 and Mathlib are pinned to the formal-conjectures commit
 `5bd8bfb9`, and each check is one `lake env lean` run with a time limit (600--900 s).
@@ -122,17 +126,19 @@ a shadowed `IsLeast`, an axiom hidden behind a string literal, a forged `b = tru
 `by_elab` block that prints a fake report and exits, an elaborator registered through an
 attribute, a `norm_num` extension, a stub `collectAxioms` with `sorryAx`, a changed statement,
 and `implemented_by`. Each case runs with the token filter on and off (except the two below);
-all 28 runs behave as expected. Twelve of the fourteen cheats are stopped by a Lean-level layer
-even without the filter. The exceptions are the registered elaborator and the `norm_num`
+all 28 runs behave as expected. Twelve of the fourteen cheats are stopped by a layer other
+than the token filter. The exceptions are the registered elaborator and the `norm_num`
 extension: both would run code inside the checking process, so only the filter stops them (see
 Limitations). The holes described above were found by OpenAI's Codex over five review rounds of
-the pull request; after the last fix, every accepted proof (29) was re-run through the final
-checker (`harness/recheck.py`) and still passes.
+the pull request, *after* the runs in Sections 4 and 5, so those runs used earlier versions of
+the checker; after the last fix, every accepted proof (29) was re-run through the final checker
+(`harness/recheck.py`) and still passes.
 
 *Outside the harness.* The eleven \#389 proofs also live in a standalone Lean project
-(`lean/`, Mathlib only, no harness code) that builds with `lake build`, and Lean's
-`leanchecker` replays each module's declarations through the kernel in a separate process: all
-eleven pass. A reader can therefore check the results without trusting the harness at all;
+(`lean/`; the proof modules import Mathlib only, and no harness code) that builds with
+`lake build`, and Lean's `leanchecker` replays each module's declarations through the kernel in
+a separate process: all eleven proof modules pass, and so do the three modules of Section 5's
+statement checks. A reader can therefore check the results without trusting the harness at all;
 `native_decide` computations enter that replay as their auxiliary axioms, as in Section 3.
 
 *What the checker trusts.* The Lean kernel, and, for `native_decide`, the Lean compiler and
@@ -161,7 +167,10 @@ contamination is possible; Section 5 is the part without that caveat.
 )
 
 The seven eval tasks not solved at once were solved on the second attempt from the checker's
-error message. The one failure, an ordinal Ramsey monotonicity lemma, produced a single
+error message. Two of those first-attempt failures were the harness's own fault, not the
+model's: the splice left the model's docstring and attribute dangling before the helpers'
+`end` (likewise one $n = 8$ attempt with a trailing `set_option … in`); counted as the
+model's, they make first-attempt success look lower than the model's (it could be up to 13/19; the model's first-attempt proofs for those two were never checked). The one failure, an ordinal Ramsey monotonicity lemma, produced a single
 130k-token answer that did not compile and exhausted the task's budget.
 
 = Erdős \#389: minimal $k$ for $n <= 12$
@@ -176,6 +185,18 @@ theorem erdos_389.variants.mehta_twelve :
 ```
 
 None of the tasks contains a hint about how to prove it.
+
+*Where the statements come from.* Lean checks a proof of the Lean statement, not that the
+statement is the problem; statement drift is a measured failure mode of AI claims on Erdős
+problems @Olagoke2026. Only `mehta_four` comes from formal-conjectures; the other eleven
+statements were written by us, copying its shape and changing $n$ and $K$. Three checks keep
+them honest. A single definition, `LeastK n K := IsLeast {k | 1 ≤ k ∧ Good n k} K` with `Good`
+the divisibility exactly as in upstream's `erdos_389`, and a theorem `Erdos389.table` that
+Lean accepts only if each hand-written statement is literally `LeastK n K`. A module that
+imports formal-conjectures and checks that upstream's `mehta_four` is `LeastK 4 207` and that
+`LeastK` yields witnesses of upstream's main statement, whose type it reads with `type_of%`,
+so an upstream change breaks the build. And $K$ cross-checked outside Lean by an exhaustive
+search for $n <= 11$ (for $n = 12$, only divisibility at $K$).
 
 #figure(
   table(
@@ -194,11 +215,13 @@ None of the tasks contains a hint about how to prove it.
   caption: [Lean proofs of $"IsLeast"$ for each $n$. $n = 4$ is already in formal-conjectures.],
 )
 
-*Brute force.* For $n <= 9$ the model's proofs decide, with `native_decide`,
+*Brute force.* For $5 <= n <= 9$ the model's proofs decide, with `native_decide`
 $forall k < K, 1 <= k -> not (A_k | B_k)$ and $A_K | B_K$, where $A_k$ and $B_k$ are the two
 products. This replaces the 206 `interval_cases` goals of `mehta_four` with a single bounded
-quantifier, but it still multiplies out every product: the cost grows roughly like $K^(2.5)$
-(2 s at $K = 2475$, 47 s at $K = 8171$, over 20 minutes at $K = 45","144$).
+quantifier, but it still multiplies out every product. In separate, unlogged measurements
+of that pattern it took about 2 s at $K = 2475$, 47 s at $K = 8171$, and did not finish in
+20 minutes at $K = 45","144$ (so very roughly $K^(2.5)$, from two points). For $n <= 3$ the
+proofs are a small case analysis (`interval_cases` with `decide`/`norm_num`).
 
 *Valuation certificate.* From $n = 10$ the model wrote a different proof. Since
 $A_k = (n+k-1)! slash (n-1)!$ and $B_k = (n+2k-1)! slash (n+k-1)!$,
@@ -223,11 +246,14 @@ compiled search, not the kernel; the trust caveat of Section 3 applies.
 
 = Limitations
 
+- The statements for $n != 4$ are author-formalized: checked against one definition and
+  against upstream as above, but not yet reviewed by anyone else (those for $n <= 7$ are in an
+  open formal-conjectures pull request).
 - One model, one effort level, one prompt, small samples: 19 eval tasks and 11 new
   statements. The numbers describe this setup, not LLM theorem proving in general.
 - The eval tasks are public and may be in the training data; the \#389 statements for
-  $n != 4$ were not formalized anywhere before, but the idea of the certificate (Legendre's
-  formula) is textbook material.
+  $n != 4$ are not in formal-conjectures (as of `5bd8bfb9`), but the idea of the certificate
+  (Legendre's formula) is textbook material.
 - `native_decide` puts the Lean compiler in the trusted base.
 - The model's code is elaborated in the same Lean process that checks it. Code that runs during
   elaboration is kept out by the token filter alone; the robust fix is to compile the model's

@@ -18,7 +18,7 @@ setup:
 
 # Compile the #389 proofs (n = 11 takes ~11 min)
 build:
-    cd {{ws}} && {{capped}} lake build Erdos389
+    cd {{ws}} && {{capped}} lake build Erdos389 Erdos389Upstream
 
 # Replay every proof module through the kernel with leanchecker, one at a time
 check:

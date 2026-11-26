@@ -15,7 +15,9 @@ the Erdős 389 cases below are the uncontaminated part.
 
 **18/19 proved, 11/19 on the first attempt, 18/19 by the second.** The one
 miss (1169, ordinal Ramsey monotonicity) spent its whole budget on one 14-min,
-130k-token answer; per-call caps were added after that run.
+130k-token answer. Two of the eight first-attempt failures (643, 792) were the harness's own
+splice leaving a docstring and attribute dangling before the helpers' `end`, not the model's
+proof; the model's first attempts there were never checked.
 
 ## Erdős #389 — minimal k for n ≠ 4 (new statements)
 
@@ -40,10 +42,11 @@ miss (1169, ordinal Ramsey monotonicity) spent its whole budget on one 14-min,
 | 11 | 45143 | 1 | p-adic certificate | 576 |
 | 12 | 3648830 | 2 | p-adic certificate **both ways**: a witness for each of 3.6M k, and divisibility at k by checking every prime ≤ 7.3M (no big products) | 217 |
 
-5/5 proved, $6.68. Brute force stops scaling at n = 10 (> 20 min for k = 45144);
-the model switched to the valuation certificate on its own — no hint in the
-task. Two attempts were lost to runaway answers (14 min each); answers are now
-capped at 32k output tokens.
+5/5 proved, $6.68. Brute force stops scaling at n = 10 (a separate, unlogged run did not
+finish in 20 min for k = 45144); the model switched to the valuation certificate on its own —
+no hint in the task. Two attempts were lost to runaway answers (~13–14 min each), as was one
+eval task; a 32k output-token cap was added afterwards and applied to none of the runs here.
+One n = 8 attempt failed on the harness's splice (a trailing `set_option … in`).
 
 All 29 accepted proofs (eval and #389) were re-verified with the hardened checker
 after the codex review (`harness/recheck.py`): 29/29 pass, including with the final
@@ -51,7 +54,17 @@ nonce-tagged checker.
 
 The #389 proofs are also a standalone Lean project (`lean/`, Mathlib only): `lake build`
 compiles all eleven (n = 11 is the slowest, ~11 min), and `lean/check.sh` replays each module
-through the kernel with `leanchecker` in a separate process — 11/11 pass.
+through the kernel with `leanchecker` in a separate process — 11/11 proof modules pass
+(`runs/verification/`).
+
+## Statements
+
+The eleven new statements are ours (formal-conjectures' `mehta_four` shape, changing n and
+k). `lean/Erdos389/Defs.lean` defines `Good n k` and `LeastK n K` once;
+`Erdos389.table` checks that each statement is exactly `LeastK n K`, and
+`Erdos389Upstream` checks `LeastK` against upstream (`mehta_four` is `LeastK 4 207`;
+`LeastK` yields upstream's `erdos_389`). `leanchecker` replays all 14 modules (11 proofs + 3);
+log in `runs/verification/build_and_leanchecker.txt`.
 
 ## Full tables
 

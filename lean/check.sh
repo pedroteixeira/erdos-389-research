@@ -9,8 +9,7 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 cd "${LEAN_WORKSPACE:-$here}"
 export PATH="$HOME/.elan/bin:$PATH"
-for f in "$here"/Erdos389/*.lean; do
-  m="Erdos389.$(basename "$f" .lean)"
+for m in $(cd "$here" && ls Erdos389/*.lean | sed 's|/|.|; s|\.lean$||') Erdos389Upstream; do
   start=$(date +%s)
   lake env leanchecker "$m"
   echo "ok $m ($(( $(date +%s) - start ))s)"

@@ -1,5 +1,5 @@
 name = "erdos389"
-defaultTargets = ["Erdos389"]
+defaultTargets = ["Erdos389", "Erdos389Upstream"]
 
 [[require]]
 name = "mathlib"
@@ -7,5 +7,14 @@ git = "https://github.com/leanprover-community/mathlib4"
 # same Mathlib as google-deepmind/formal-conjectures at FC_REV
 rev = "0df444a360eaa60ab8c11dca51a86af692955474"
 
+[[require]]
+name = "formal_conjectures"
+git = "https://github.com/google-deepmind/formal-conjectures"
+# only for Erdos389Upstream, which checks LeastK against the upstream statements
+rev = "5bd8bfb9def462c19a87d2d275af3db3341dc727"
+
 [[lean_lib]]
 name = "Erdos389"
+
+[[lean_lib]]
+name = "Erdos389Upstream"
