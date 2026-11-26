@@ -1,4 +1,4 @@
-Lean files and certs.py at lab commit d6a2d78 (branch erdos-389-exists-35).
+Lean files and certs.py at lab commit 7f17186 (branch erdos-389-shift).
 
 == python3 problems/erdos-389/certs.py
 1 1 divides | governors agree
@@ -38,31 +38,33 @@ Lean files and certs.py at lab commit d6a2d78 (branch erdos-389-exists-35).
 35 20021368432952065 divides | governors agree
 forum value n=34 k=20021368432952132: fails at 18 primes, smallest 67
 forum value n=35 k=20021368432952131: fails at 18 primes, smallest 67
+shift example n=4 k=987: failing primes []
+shift example n=5 k=986: failing primes [3]
 
 == just erdos389 build (modules rebuilt in this run)
-✔ [9002/9007] Built Erdos389.Governors (2.6s)
-✔ [9003/9007] Built Erdos389.Exists (84s)
-✔ [9006/9007] Built Erdos389Upstream (2.2s)
+✔ [9002/9007] Built Erdos389.Governors (2.7s)
+✔ [9003/9007] Built Erdos389.Exists (86s)
+✔ [9006/9007] Built Erdos389Upstream (2.3s)
 Build completed successfully (9007 jobs).
 
 == just erdos389 check
 cd <lab>/erdos-389/.. && LEAN_WORKSPACE=<lab>/erdos-389/.. <lab>/erdos-389/scripts/capped.sh <lab>/erdos-389/lean/check.sh
 ok Erdos389.Defs (3s)
-ok Erdos389.Exists (82s)
+ok Erdos389.Exists (85s)
 ok Erdos389.Governors (3s)
 ok Erdos389.MehtaEight (3s)
-ok Erdos389.MehtaEleven (3s)
+ok Erdos389.MehtaEleven (4s)
 ok Erdos389.MehtaFive (3s)
 ok Erdos389.MehtaNine (3s)
 ok Erdos389.MehtaOne (3s)
 ok Erdos389.MehtaSeven (3s)
 ok Erdos389.MehtaSix (3s)
 ok Erdos389.MehtaTen (3s)
-ok Erdos389.MehtaThree (3s)
+ok Erdos389.MehtaThree (4s)
 ok Erdos389.MehtaTwelve (3s)
 ok Erdos389.MehtaTwo (3s)
 ok Erdos389.Table (3s)
-ok Erdos389Upstream (3s)
+ok Erdos389Upstream (4s)
 all modules replayed by the kernel
 
 == #print axioms (lake env lean on a file importing Erdos389Upstream)
@@ -72,3 +74,4 @@ all modules replayed by the kernel
 'Erdos389.good_of_certOK' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos389.exists_of_le_35' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos389.upstream_main_of_ge_36' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos389.good_shift' depends on axioms: [propext, Classical.choice, Quot.sound]

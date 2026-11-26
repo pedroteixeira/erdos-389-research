@@ -129,6 +129,14 @@ if __name__ == "__main__":
             primes |= set(factorint(2 * N - j))
         bad_p = sorted(p for p in primes if not legendre_ok(a, N, p))
         print(f"forum value n={n} k={k}: fails at {len(bad_p)} primes, smallest {bad_p[0]}")
+    # The shift counterexample of erdosproblemaday.com/day/389-shift-lemma-refuted:
+    # (4, 987) works, (5, 986) (same N) does not; good_shift says only primes p <= 4 can break it.
+    for n, k in [(4, 987), (5, 986)]:
+        a, N = n - 1, n + k - 1
+        primes = set(primerange(2, a + 1))
+        for j in range(a):
+            primes |= set(factorint(2 * N - j))
+        print(f"shift example n={n} k={k}: failing primes {sorted(p for p in primes if not legendre_ok(a, N, p))}")
     if "--write" in sys.argv:
         path = Path(__file__).resolve().parents[2] / "lean/Erdos389/Exists.lean"
         path.write_text(lean_file())

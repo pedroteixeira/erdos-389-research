@@ -261,7 +261,9 @@ of A375071 @LeandreJack, where it is stated through Kummer's theorem for primes 
 primes go to an exact check); the Lean theorem covers every prime. The Lean development also
 proves that form (`cond_iff_carries`: for an odd prime $p > a$ dividing a governor $x$, the
 inequality holds iff $nu_p (x)$ is at most the number of carries when $x slash p^(nu_p (x))$ is
-added to itself in base $p$).
+added to itself in base $p$). A corollary (`good_shift`): for even $n$ a witness $(n, k+1)$ passes
+to $(n+1, k)$, with the same $N$, unless a prime $p <= n$ breaks it, as stated, with the
+counterexample $(4, 987) -> (5, 986)$ to the unconditional shift, in @White389.
 
 A certificate for one $n$ is then the factorization of each governor; a Boolean checker,
 proved sound, recomputes the products, tests each factor for primality by trial division and

@@ -290,6 +290,32 @@ theorem cond_iff_carries (a k p i : ℕ) (hp : p.Prime) (hp2 : 2 < p) (hpa : a <
       omega
     exact lt_of_le_of_lt (Nat.log_le_self p _) (by omega)
 
+/-- **The shift `(n, k+1) → (n+1, k)`.** For odd `a` (so `n = a + 1` is even), the pairs
+`(n, k+1)` and `(n+1, k)` have the same `N = a + k + 1` and the same governors, and at every
+prime `p > n` the condition reads the same for both (`cond_iff_carries` does not involve `a`).
+So a witness for `n` passes to `n + 1`, one shorter, unless a prime `p ≤ n` breaks it. The
+shift, its refutation as an unconditional rule by `(4, 987) → (5, 986)` (which fails at `p = 3`)
+and this "only small primes" statement are from Patrick White's post on Erdős Problem a Day,
+"Erdős #389: Shift conjecture refuted by a counterexample" (2026-07-24,
+https://erdosproblemaday.com/day/389-shift-lemma-refuted), which calls the statement a theorem
+and reports it checked on the 13 known even minimal witnesses; its proof is in a linked
+ChatGPT write-up we did not read. -/
+theorem good_shift (a k : ℕ) (ha : a % 2 = 1) (h : Good (a + 1) (k + 1))
+    (hsmall : ∀ p, p.Prime → p ≤ a + 1 →
+      2 * padicValNat p (a + 1 + k).factorial ≤
+        padicValNat p (a + 1).factorial + padicValNat p (a + 1 + 2 * k).factorial) :
+    Good (a + 1 + 1) k := by
+  rw [good_iff_governors]
+  rintro p hp ⟨i, hi, hd⟩
+  by_cases hpa : p ≤ a + 1
+  · exact hsmall p hp hpa
+  have hi' : i < (a + 1) / 2 := by omega
+  have hd' : p ∣ a + (k + 1) - i := by rwa [show a + (k + 1) - i = a + 1 + k - i by omega]
+  have h0 := (good_iff_governors a (k + 1)).mp h p hp ⟨i, hi', hd'⟩
+  rw [cond_iff_carries a (k + 1) p i hp (by omega) (by omega) hi' hd'] at h0
+  rw [cond_iff_carries (a + 1) k p i hp (by omega) (by omega) hi hd]
+  simpa only [show a + (k + 1) = a + 1 + k by omega] using h0
+
 /-! ## A checkable certificate -/
 
 /-- `legC p f x = ∑_{i<f} ⌊x / p^(i+1)⌋` (Legendre's sum, cut off after `f` terms). -/

@@ -28,7 +28,8 @@ has the n = 4 case (k = 207) proved in Lean.
   formal-conjectures' `erdos_389` for n ≤ 35; k up to 2·10^16). It rests on a general Lean
   theorem, the *governor criterion*: n(n+1)⋯(n+k−1) ∣ (n+k)⋯(n+2k−1) iff Legendre's inequality
   holds at the primes dividing the ⌈(n−1)/2⌉ numbers N, N−1, … (N = n+k−1), plus its Kummer
-  form; then per n a certificate (factorizations of those numbers) checked by the kernel. **No
+  form, and the corollary that a witness for even n passes to n+1 unless a prime p ≤ n breaks
+  it (stated in an Erdős Problem a Day post); then per n a certificate (factorizations of those numbers) checked by the kernel. **No
   `native_decide`**: only `propext`, `Classical.choice`, `Quot.sound`. Minimality is not
   claimed (the k are A375071's terms for n ≤ 29 and published upper bounds for n = 30–35), and
   that each k works was already known by computation; what's new is the formal proof (as far as

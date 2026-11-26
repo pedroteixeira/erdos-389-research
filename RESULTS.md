@@ -93,6 +93,15 @@ a = n − 1 and N = n + k − 1:
 - `cond_iff_carries` (the form used by the sieves): for an odd prime p > a dividing a governor
   x, the inequality at p holds iff v_p(x) ≤ the number of carries when x / p^{v_p(x)} is added to
   itself in base p (Kummer, via Mathlib's `padicValNat_choose`). Not needed by the certificates.
+- `good_shift`: for even n, a witness (n, k+1) passes to (n+1, k), with the same N, unless a
+  prime p ≤ n breaks it (at p > n the condition does not depend on n). The shift and this
+  statement are from Patrick White's post on Erdős Problem a Day
+  ([389-shift-lemma-refuted](https://erdosproblemaday.com/day/389-shift-lemma-refuted),
+  2026-07-24), which refutes the unconditional shift with (4, 987) → (5, 986) (it fails at p = 3;
+  rechecked by `certs.py`), calls the small-primes statement a theorem and checks it on the 13
+  known even minimal witnesses; its proof is in a linked ChatGPT write-up we did not read. The
+  same post also describes the large-prime reduction to N, …, N − 14 for n = 30, i.e. the
+  governors. Here it is a two-step corollary of `good_iff_governors` and `cond_iff_carries`.
 
 The governor reduction is the one behind the searches that computed A375071's larger terms, as
 described in Leandre Jack's `erdos-computations` (`e389/README.md`, "Method", which says Sharvil
@@ -110,9 +119,9 @@ division up to its square root; the largest factor is 171,687,979, for n = 34, 3
 inequality at each factor (Legendre's sums). `problems/erdos-389/certs.py` writes the
 factorizations (sympy); Lean trusts none of it. The check runs in the kernel (`decide +kernel`),
 **not** `native_decide`: `#print axioms` for `exists_of_le_35`, `good_iff_governors`,
-`cond_iff_carries` and `upstream_main_of_ge_36` lists only `propext`, `Classical.choice`,
+`cond_iff_carries`, `good_shift` and `upstream_main_of_ge_36` lists only `propext`, `Classical.choice`,
 `Quot.sound`, so the Lean compiler is not in the trusted base, and `leanchecker` re-runs the
-whole computation (82–83 s for `Erdos389.Exists` in two runs). `lake build` of the module: 84 s.
+whole computation (82–85 s for `Erdos389.Exists` in three runs). `lake build` of the module: 84–86 s.
 
 **The witnesses** k (all checked by the kernel; whether they are least is not proved here):
 
