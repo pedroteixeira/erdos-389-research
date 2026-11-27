@@ -311,11 +311,18 @@ model reproducing its own argument, not an independent proof.
 
 formal-conjectures @FormalConjectures collects Lean statements of open problems and accepts
 short proofs of solved variants. OpenAI @OpenAIMath and Google DeepMind @AlphaProofNexus
-publish AI-produced results with Lean artifacts. Community searches on erdosproblems.com
+publish AI-produced results with Lean artifacts. Ulas @Ulas2013 showed by computation in 2013
+that a witness exists for every $n <= 20$, and noted connections with a similar Erdős–Graham
+problem (we read only the abstract; Kripner et al. @Kripner2026 confirm it is the same question). Community searches on erdosproblems.com
 determined $k_"min" (n)$ for $n <= 29$ and upper bounds up to $n = 35$, several with AI
-assistance @Bloom389 @LeandreJack; the sibling problem \#396 @Bloom396 has a closely related
-sequence and supplied the fastest search code. This report adds Lean proofs of minimality, and
-the measured setup that produced them.
+assistance @Bloom389 @LeandreJack; the sibling problem \#396 @Bloom396 @OEISA375077 has a
+closely related sequence and supplied the search code behind the record values @Kesarwani. In Lean,
+an agent-driven project reduces \#389 to finding, for each $n$, a $k$ satisfying a prime-factor
+bound (a statement at least as strong as \#389) and has proved in Lean that this bound implies
+the divisibility @OpenMathAgents5292; the existence step stays open. An October 2026 preprint
+answers a neighbouring Erdős–Straus question on binomial coefficients @Kripner2026, and notes
+that it does not resolve \#389. This report adds Lean proofs of
+minimality, and the measured setup that produced them.
 
 = Next steps
 

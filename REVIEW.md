@@ -101,3 +101,26 @@ task files. **Verdict: SAFE WITH EDITS**; all addressed in the commit that adds 
 | F5 | minor | "re-checked before saving" unlogged. | Re-check run and committed (`recheck_governors.txt`, 2/2). |
 | F6 | minor | "4 attempts allowed" not logged. | Command line given, marked as not logged by the harness. |
 | F7 | nit | Name credit without a source. | Dehorty's `erdos396` named. |
+
+## Review 3: references added 2026-11-27
+
+- **Reviewer:** Claude (fresh context), with read access to the diff and public sources (Crossref,
+  the Kripner et al. PDF, erdosproblems.com /389 and /396, OEIS A375071/A375077, open-math-agents
+  PR #5292 and lefttosolve.com, sharky564/ErdosProblems). 2026-11-27.
+- **Pinned after the edits (md5):** paper/main.typ `7b3d4adc70e7ca9d34063b90ed7c6c89`, paper/refs.bib `d7ef620023f8d7690638cbc04d57ca2c`, docs/erdos-389-for-everyone.md `395af8e8bac69584efc87cbf255dcbcb`.
+- **Verified:** Ulas 2013 is #389 (Kripner et al. §1 identify it and give witnesses through n = 20);
+  Kripner et al. title, authors, date and "does not resolve Problem 389"; the lay doc's n ≤ 35 line
+  matches `exists_of_le_35`; A375077 and the Kesarwani repository as cited.
+
+**Verdict: SAFE WITH EDITS.** All items addressed in the commit that adds this section.
+
+| # | severity | finding | resolution |
+|---|---|---|---|
+| G1 | minor | "The first computer results are older: 2013" unsupported; history skipped Mehta 2024. | "go back at least to 2013"; Mehta 2024 added. |
+| G2 | minor | Kesarwani credited with the #389–#396 link; Ulas 2013 notes connections with a similar Erdős–Graham problem. | Ulas noted, "apparently #396". |
+| G3 | minor | open-math-agents "reduces to smoothness and valuation conditions" overstated; the open leaf is at least as strong as #389. | Reworded. |
+| G4 | minor | Kripner et al. is a preprint, not "answered". | "a preprint answers". |
+| G5 | nit | Identification of Ulas's problem with #389 unsourced. | Cites Kripner et al. |
+| G6 | nit | Schinzel as co-author and in the title. | Author Ulas; appendix in the note. |
+| G7 | nit | "fastest search code" unsourced. | "search code behind the record values". |
+| G8 | nit | Jack credited with bounds KentaKitamura first posted. | "collected (with corrections)". |

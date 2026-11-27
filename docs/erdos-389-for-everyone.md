@@ -130,7 +130,10 @@ record values for #389 came from adapting fast searches written for #396.
 
 ## The community, and the computers
 
-Most of what is known came from public discussion between 2025 and 2026:
+Computer searches go back at least to 2013, when Maciej Ulas showed that a
+working $k$ exists for every $n$ up to 20. In 2024 Bhavik Mehta computed the
+smallest $k$ up to $n = 18$. Most of the rest came from public discussion between
+2025 and 2026:
 
 - **Dec 2025.** Readers observed that the question can be restated with binomial
   coefficients, and proposed a pattern linking even and odd $n$ that was
@@ -138,10 +141,14 @@ Most of what is known came from public discussion between 2025 and 2026:
 - **Feb–Mar 2026.** Searches pushed the exact values to $n = 25$, where the answer
   turned out to be about a trillion. Sharvil Kesarwani connected #389 with #396
   (noted on the OEIS entry), and Terence Tao wrote the change of variables out
-  explicitly on the forum.
+  explicitly on the forum. Ulas's 2013 paper had already noted connections with
+  a similar Erdős–Graham problem, apparently #396.
 - **Aug–Sep 2026.** Upper bounds appeared up to $n = 35$, with $k$ around $2 \times
   10^{16}$, and the values for $n = 28$ and $29$ were shown to be exact. Several
   of these computations were openly done with help from AI models.
+- **Oct 2026.** A preprint by a group of mathematicians answers a neighbouring
+  question of Erdős and Straus, about binomial coefficients; it says it does not
+  settle this one.
 
 None of this answers the question. Finding $k$ for one $n$ at a time, however
 large, can never show that a $k$ exists for **every** $n$. That needs an idea, not
@@ -161,7 +168,9 @@ The open question itself is stated there with a `sorry`, Lean's placeholder for
 contributor proved in Lean that $207$ is the smallest $k$ for $n = 4$, by having
 the checker verify each of the 206 shorter lengths.
 
-The project behind this repository extends that to $n = 1$ through $12$. For the
+The project behind this repository extends that to $n = 1$ through $12$, and
+proves in Lean that a working $k$ exists for every $n$ up to 35 (without
+claiming those $k$ are the smallest). For the
 larger cases a proof that multiplies the blocks out takes too long, and the
 proofs use Legendre's counting instead. They were written by an AI model and
 checked by Lean. How that was done, and what it does and does not show, is in
@@ -176,6 +185,15 @@ the companion technical report.
 - The Lean statement: [formal-conjectures, ErdosProblems/389.lean](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/389.lean).
 - P. Erdős and R. L. Graham, *Old and New Problems and Results in Combinatorial
   Number Theory*, 1980.
+- M. Ulas, with an appendix by A. Schinzel, "A note on Erdős–Straus and
+  Erdős–Graham divisibility problems", *International Journal of Number Theory*
+  9 (2013) 583–599, [doi:10.1142/S1793042112501497](https://doi.org/10.1142/S1793042112501497).
+- The exact values for $n = 28, 29$ and the bounds up to $n = 35$, collected
+  (with corrections) in [Leandre Jack, erdos-computations](https://github.com/leandrejack-afk/erdos-computations).
+- The neighbouring binomial question: M. Kripner, V. Rozhoň, M. Šindelář,
+  R. Šámal and A. Zámečník, "Small witnesses for eventual Erdős–Straus binomial
+  divisibility", October 2026
+  ([PDF](https://hexagonmath.org/pdf/2610.00239v1)).
 
 ---
 
